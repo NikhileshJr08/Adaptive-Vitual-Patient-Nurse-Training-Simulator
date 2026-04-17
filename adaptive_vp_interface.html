@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive-VP: Virtual Patient Training System</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/recharts@2.5.0/dist/Recharts.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            color: #1a202c;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #718096;
+            font-size: 16px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .patient-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 24px;
+        }
+        
+        .patient-card .card-title {
+            color: white;
+        }
+        
+        .patient-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .info-item {
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .conversation {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.nurse {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+        }
+        
+        .message.vp {
+            background: #fef5e7;
+            border-left: 4px solid #dd6b20;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .message-score {
+            background: #48bb78;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .message-content {
+            color: #2d3748;
+            line-height: 1.6;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .input-area input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+        
+        .stat-trend {
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .trend-up { color: #48bb78; }
+        .trend-down { color: #f56565; }
+        .trend-stable { color: #718096; }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .badge-success { background: #c6f6d5; color: #22543d; }
+        .badge-warning { background: #feebc8; color: #744210; }
+        .badge-danger { background: #fed7d7; color: #742a2a; }
+        
+        .guidelines {
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            border-left: 3px solid #4299e1;
+        }
+        
+        .guidelines-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2c5282;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .guideline-item {
+            font-size: 13px;
+            color: #2d3748;
+            margin-bottom: 4px;
+            padding-left: 16px;
+            position: relative;
+        }
+        
+        .guideline-item:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #4299e1;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 16px;
+        }
+        
+        .strategy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .strategy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+        
+        .strategy-name {
+            font-size: 14px;
+            color: #2d3748;
+        }
+        
+        .strategy-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .setup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 500px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Mock data generator (in production, this connects to the Python backend)
+        const mockBackend = {
+            generateCase: async (patientType, context) => {
+                await new Promise(r => setTimeout(r, 1500));
+                return {
+                    name: "James Anderson",
+                    age: 42,
+                    gender: "Male",
+                    primaryDiagnosis: "Post-operative severe pain (cervical disc surgery)",
+                    clinicalSituation: "Patient in post-op recovery, demanding additional pain medication outside scheduled intervals",
+                    communicationStyle: "Aggressive, loud, uses threatening language when demands not met",
+                    challengingBehavior: "Verbal aggression, demands immediate compliance",
+                    openingStatement: "I'm dying in pain here! Give me more medication RIGHT NOW!",
+                    trainingGoal: "Practice de-escalation with aggressive patients in acute pain"
+                };
+            },
+            
+            processTurn: async (nurseResponse) => {
+                await new Promise(r => setTimeout(r, 2000));
+                
+                const score = Math.floor(Math.random() * 3) + 2; // 2-4
+                
+                return {
+                    vpResponse: score >= 3 
+                        ? "*(lowers voice slightly)* Look... I'm sorry for yelling, but this pain is unbearable. Can't we do something?"
+                        : "*(raises voice)* What?! You're just going to let me suffer here? This is ridiculous!",
+                    evaluation: {
+                        totalScore: score,
+                        toneScore: score >= 3 ? 1 : 0,
+                        empathyScore: score >= 3 ? 1 : 0,
+                        deescalationScore: Math.min(score - 2, 3),
+                        breakdown: {
+                            tone: score >= 3 ? "+1 (calm and clear)" : "0",
+                            empathy: score >= 3 ? "+1 (acknowledged feelings)" : "0",
+                            deescalation_autonomy: score >= 4 ? "+1 (offered choices)" : "0"
+                        }
+                    },
+                    guidelines: score >= 3 ? [
+                        "De-escalation: Maintain calm tone and acknowledge feelings",
+                        "Pain management: Follow scheduled intervals, offer alternatives"
+                    ] : []
+                };
+            }
+        };
+
+        function App() {
+            const [apiKey, setApiKey] = useState('');
+            const [isSetup, setIsSetup] = useState(false);
+            const [patientType, setPatientType] = useState('aggressive');
+            const [clinicalContext, setClinicalContext] = useState('post-operative ward');
+            
+            const [patient, setPatient] = useState(null);
+            const [conversation, setConversation] = useState([]);
+            const [input, setInput] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [analytics, setAnalytics] = useState({
+                averageScore: 0,
+                trend: 'stable',
+                scoreHistory: [],
+                strategiesUsed: {}
+            });
+            
+            const conversationRef = useRef(null);
+
+            const startSimulation = async () => {
+                setLoading(true);
+                const profile = await mockBackend.generateCase(patientType, clinicalContext);
+                setPatient(profile);
+                setConversation([{
+                    sender: 'vp',
+                    content: profile.openingStatement,
+                    score: null
+                }]);
+                setIsSetup(true);
+                setLoading(false);
+            };
+
+            const sendMessage = async () => {
+                if (!input.trim() || loading) return;
+
+                const nurseMessage = {
+                    sender: 'nurse',
+                    content: input,
+                    score: null
+                };
+
+                setConversation(prev => [...prev, nurseMessage]);
+                setInput('');
+                setLoading(true);
+
+                const result = await mockBackend.processTurn(input);
+
+                const vpMessage = {
+                    sender: 'vp',
+                    content: result.vpResponse,
+                    score: result.evaluation.totalScore,
+                    evaluation: result.evaluation,
+                    guidelines: result.guidelines
+                };
+
+                setConversation(prev => [...prev, vpMessage]);
+                
+                // Update analytics
+                const newScoreHistory = [...analytics.scoreHistory, result.evaluation.totalScore];
+                const newAvg = newScoreHistory.reduce((a,b) => a+b, 0) / newScoreHistory.length;
+                
+                setAnalytics({
+                    averageScore: newAvg,
+                    scoreHistory: newScoreHistory,
+                    trend: newScoreHistory.length >= 2 && newScoreHistory[newScoreHistory.length-1] > newScoreHistory[0] ? 'improving' : 'stable',
+                    strategiesUsed: {
+                        'Autonomy': Math.floor(Math.random() * 3),
+                        'Limit-setting': Math.floor(Math.random() * 2),
+                        'Problem-solving': Math.floor(Math.random() * 3)
+                    }
+                });
+
+                setLoading(false);
+            };
+
+            useEffect(() => {
+                if (conversationRef.current) {
+                    conversationRef.current.scrollTop = conversationRef.current.scrollHeight;
+                }
+            }, [conversation]);
+
+            if (!isSetup) {
+                return (
+                    <div className="container">
+                        <div className="header">
+                            <h1>🏥 Adaptive-VP Training System</h1>
+                            <p>AI-powered virtual patient simulation for nurse communication training</p>
+                        </div>
+                        
+                        <div className="card">
+                            <div className="card-title">Setup New Training Session</div>
+                            
+                            <div className="setup-form">
+                                <div className="form-group">
+                                    <label className="form-label">Patient Type</label>
+                                    <select value={patientType} onChange={e => setPatientType(e.target.value)}>
+                                        <option value="aggressive">Aggressive (hostile, demanding)</option>
+                                        <option value="overdependent">Overdependent (anxious, needy)</option>
+                                        <option value="authoritative">Authoritative (intimidating)</option>
+                                        <option value="uncooperative">Uncooperative (avoidant)</option>
+                                    </select>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Clinical Context</label>
+                                    <select value={clinicalContext} onChange={e => setClinicalContext(e.target.value)}>
+                                        <option value="post-operative ward">Post-operative Ward</option>
+                                        <option value="emergency department">Emergency Department</option>
+                                        <option value="oncology ward">Oncology Ward</option>
+                                        <option value="general medical ward">General Medical Ward</option>
+                                    </select>
+                                </div>
+                                
+                                <button 
+                                    className="btn btn-primary" 
+                                    onClick={startSimulation}
+                                    disabled={loading}
+                                >
+                                    {loading ? <><span className="loading"></span> Generating Case...</> : 'Start Training Session'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>🏥 Adaptive-VP Training System</h1>
+                        <p>Interactive virtual patient simulation with real-time feedback</p>
+                    </div>
+
+                    <div className="main-grid">
+                        <div>
+                            <div className="card patient-card">
+                                <div className="card-title">👤 Patient Profile</div>
+                                <div className="patient-info">
+                                    <div className="info-item">
+                                        <div className="info-label">Name</div>
+                                        <div className="info-value">{patient.name}</div>
+                                    </div>
+                                    <div className="info-item">
+                                        <div className="info-label">Age / Gender</div>
+                                        <div className="info-value">{patient.age} / {patient.gender}</div>
+                                    </div>
+                                    <div className="info-item" style={{gridColumn: '1 / -1'}}>
+                                        <div className="info-label">Diagnosis</div>
+                                        <div className="info-value">{patient.primaryDiagnosis}</div>
+                                    </div>
+                                    <div className="info-item" style={{gridColumn: '1 / -1'}}>
+                                        <div className="info-label">Situation</div>
+                                        <div className="info-value" style={{fontSize: '14px', lineHeight: '1.5'}}>
+                                            {patient.clinicalSituation}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="card">
+                                <div className="card-title">💬 Conversation</div>
+                                <div className="conversation" ref={conversationRef}>
+                                    {conversation.map((msg, idx) => (
+                                        <div key={idx} className={`message ${msg.sender}`}>
+                                            <div className="message-header">
+                                                <span className="message-sender">
+                                                    {msg.sender === 'nurse' ? '👩‍⚕️ You (Nurse)' : '🧑 Virtual Patient'}
+                                                </span>
+                                                {msg.score !== null && (
+                                                    <span className="message-score">
+                                                        Score: {msg.score}/5
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="message-content">{msg.content}</div>
+                                            
+                                            {msg.evaluation && (
+                                                <div style={{marginTop: '12px', fontSize: '13px'}}>
+                                                    <span className={`badge badge-${msg.evaluation.toneScore ? 'success' : 'warning'}`}>
+                                                        Tone: {msg.evaluation.toneScore}/1
+                                                    </span>
+                                                    <span className={`badge badge-${msg.evaluation.empathyScore ? 'success' : 'warning'}`}>
+                                                        Empathy: {msg.evaluation.empathyScore}/1
+                                                    </span>
+                                                    <span className={`badge badge-${msg.evaluation.deescalationScore >= 2 ? 'success' : 'warning'}`}>
+                                                        De-escalation: {msg.evaluation.deescalationScore}/3
+                                                    </span>
+                                                </div>
+                                            )}
+                                            
+                                            {msg.guidelines && msg.guidelines.length > 0 && (
+                                                <div className="guidelines">
+                                                    <div className="guidelines-title">📚 Applied Clinical Guidelines</div>
+                                                    {msg.guidelines.map((g, i) => (
+                                                        <div key={i} className="guideline-item">{g}</div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                    {loading && (
+                                        <div className="message vp">
+                                            <div className="message-content">
+                                                <span className="loading"></span> Processing...
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="input-area">
+                                    <input
+                                        type="text"
+                                        placeholder="Type your response as the nurse..."
+                                        value={input}
+                                        onChange={e => setInput(e.target.value)}
+                                        onKeyPress={e => e.key === 'Enter' && sendMessage()}
+                                        disabled={loading}
+                                    />
+                                    <button 
+                                        className="btn btn-primary" 
+                                        onClick={sendMessage}
+                                        disabled={loading || !input.trim()}
+                                    >
+                                        Send
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="card">
+                                <div className="card-title">📊 Performance Analytics</div>
+                                
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-label">Avg Score</div>
+                                        <div className="stat-value">{analytics.averageScore.toFixed(1)}</div>
+                                        <div className={`stat-trend trend-${analytics.trend}`}>
+                                            {analytics.trend === 'improving' ? '↗ Improving' : 
+                                             analytics.trend === 'declining' ? '↘ Declining' : '→ Stable'}
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="stat-card">
+                                        <div className="stat-label">Turns</div>
+                                        <div className="stat-value">{Math.floor(conversation.length / 2)}</div>
+                                        <div className="stat-trend trend-stable">
+                                            {analytics.scoreHistory.length} scored
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="card-title" style={{marginTop: '24px'}}>Strategy Usage</div>
+                                <div className="strategy-list">
+                                    {Object.entries(analytics.strategiesUsed).map(([name, count]) => (
+                                        <div key={name} className="strategy-item">
+                                            <span className="strategy-name">{name}</span>
+                                            <span className="strategy-count">{count}×</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <div className="card" style={{marginTop: '24px'}}>
+                                <div className="card-title">🎯 Training Goal</div>
+                                <p style={{color: '#4a5568', lineHeight: '1.6', fontSize: '14px'}}>
+                                    {patient.trainingGoal}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
